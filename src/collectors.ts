@@ -10,7 +10,6 @@ const feeds:Feed[] = [
   {key:"guardian-pl",label:"The Guardian · Premier League",url:"https://www.theguardian.com/football/premierleague/rss",group:"guardian",type:"reporter"},
   {key:"ffs-fpl",label:"Fantasy Football Scout · FPL",url:"https://www.fantasyfootballscout.co.uk/tag/fantasy-premier-league/feed/",group:"ffs",type:"aggregator"},
   {key:"ffc",label:"Fantasy Football Community",url:"https://fantasyfootballcommunity.com/feed/",group:"ffc",type:"community"},
-  {key:"pl-injuries",label:"Premier League · Player injuries",url:"https://www.premierleague.com/en/latest-player-injuries",group:"premier-league",type:"official"}
 ];
 const INJURY = /\b(injur(?:y|ed|ies)|ruled out|out for|sidelined|hamstring|ankle|knee|groin|calf|fracture|surgery|illness|unavailable|fitness test|doubtful|knock|setback|scan)\b/i;
 const OUT = /\b(ruled out|will miss|set to miss|out for|out until|sidelined|unavailable|will not play|won't play|season-ending|undergo(?:es|ing)? surgery|fracture|rupture|torn)\b/i;
@@ -63,7 +62,8 @@ function gradeFor(feed:Feed,item:{title:string;description:string},isSpeculative
   return "C";
 }
 function categoryFor(text:string, player:Player) {
-  if(INJURY.test(text)) return RETURN.test(text)?"availability-return":"availability";
+  if(RETURN.test(text)) return "availability-return";
+  if(INJURY.test(text)) return "availability";
   if(DISCIPLINE.test(text)) return "disciplinary";
   if(sentenceFor(text,player,STRONG_ROTATION)) return "rotation-risk";
   if(sentenceFor(text,player,ROTATION)) return "rotation-watch";
@@ -121,7 +121,7 @@ async function storeEvidence(feed:Feed,item:any,player:Player,category:string) {
     [player.id,player.first_name+" "+player.second_name,player.club,claim,category,feed.key,feed.label,item.url,feed.type,feed.group,grade,item.publishedAt,expiry,JSON.stringify({title:item.title,description:item.description})]);
   await pool.query(`INSERT INTO context_news(url,title,description,published_at,source_key,source_label,category,player_ids,team_ids,confidence,rationale,auto_rotation_pct,auto_xp,fetched_at,evidence_grade,independent_group,source_type,expires_at)
     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,0,0,now(),$12,$13,$14,$15)
-    ON CONFLICT(url) DO UPDATE SET title=EXCLUDED.title,description=EXCLUDED.description,published_at=EXCLUDED.published_at,category=EXCLUDED.category,player_ids=EXCLUDED.player_ids,evidence_grade=EXCLUDED.evidence_grade,independent_group=EXCLUDED.independent_group,source_type=EXCLUDED.source_type,expires_at=EXCLUDED.expires_at,fetched_at=now()`,
+    ON CONFLICT(url) DO UPDATE SET title=EXCLUDED.title,description=EXCLUDED.description,published_at=EXCLUDED.published_at,category=EXCLUDED.category,player_ids=(SELECT json_agg(DISTINCT v)::text FROM (SELECT jsonb_array_elements_text(context_news.player_ids::jsonb) AS v UNION SELECT jsonb_array_elements_text(EXCLUDED.player_ids::jsonb) AS v) ids),team_ids=(SELECT json_agg(DISTINCT v)::text FROM (SELECT jsonb_array_elements_text(context_news.team_ids::jsonb) AS v UNION SELECT jsonb_array_elements_text(EXCLUDED.team_ids::jsonb) AS v) ids),evidence_grade=EXCLUDED.evidence_grade,independent_group=EXCLUDED.independent_group,source_type=EXCLUDED.source_type,expires_at=EXCLUDED.expires_at,fetched_at=now()`,
     [item.url,item.title,item.description,item.publishedAt,feed.key,feed.label,category,JSON.stringify([player.id]),JSON.stringify([player.team]),grade==="A"?"high":grade==="B"?"medium":"low", "Source-scoped player mention; no automatic xP or rotation adjustment.",grade,feed.group,feed.type,expiry]);
   if(category==="availability" && !RETURN.test(text)) {
     const status=OUT.test(text)?"out":"doubt";
@@ -184,8 +184,9 @@ async function collectPremierInjuries() {
       const cells=[...row.matchAll(/<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/gi)].map(m=>clean(m[1]));
       if(cells.length<3) continue;
       const text=cells.join(" | ");
-      const player=players.find(p=>norm(p.first_name+" "+p.second_name)===norm(cells[0]) || norm(p.web_name)===norm(cells[0]));
-      if(!player) continue;
+      const matches=players.filter(p=>norm(p.first_name+" "+p.second_name)===norm(cells[0]) || (norm(p.web_name)===norm(cells[0]) && players.filter(q=>norm(q.web_name)===norm(cells[0])).length===1));
+      if(matches.length!==1) continue;
+      const player=matches[0];
       const reason=cells.slice(1).join(" · ").slice(0,500);
       if(!INJURY.test(reason) && !/personal issue|illness|fitness/i.test(reason)) continue;
       const status=OUT.test(reason)?"out":"doubt";
@@ -206,7 +207,7 @@ async function collectPremierInjuries() {
       }
       stored++;
     }
-    if(stored>0) await pool.query("UPDATE injuries SET is_active=false,last_seen=now() WHERE source=$1 AND is_active=true AND last_seen < now()-interval '3 hours'",[source]);
+    if(stored>=5) await pool.query("UPDATE injuries SET is_active=false,last_seen=now() WHERE source=$1 AND is_active=true AND last_seen < now()-interval '3 hours'",[source]);
     await setSource(source,true,stored,status,null,Date.now()-start);
     return stored;
   } catch(e) {
