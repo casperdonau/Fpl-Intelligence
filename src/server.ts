@@ -95,6 +95,7 @@ const server=createServer(async(req,res)=>{
         await client.query("BEGIN");
         for(const row of rows){
           const selected=cols.filter(c=>Object.hasOwn(row,c));
+          if(table==="injuries"&&!selected.includes("is_admin_only")) selected.push("is_admin_only");
           if(!selected.length)continue;
           const values=selected.map(c=>{
             let v=row[c];
