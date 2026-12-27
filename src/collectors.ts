@@ -207,6 +207,7 @@ async function collectPremierInjuries() {
       }
       stored++;
     }
+    if(stored===0) throw new Error("Premier Injuries returned no matched player rows; existing records were kept.");
     if(stored>=5) await pool.query("UPDATE injuries SET is_active=false,last_seen=now() WHERE source=$1 AND is_active=true AND last_seen < now()-interval '3 hours'",[source]);
     await setSource(source,true,stored,status,null,Date.now()-start);
     return stored;
@@ -291,7 +292,7 @@ export async function refreshAll() {
   catch(e) { results.push({source:"bluesky-search",ok:false,records:0,error:String(e)}); }
   await pool.query("UPDATE injuries SET is_active=false WHERE is_active=true AND expires_at IS NOT NULL AND expires_at < now()");
   await pool.query("UPDATE context_news SET category=category WHERE expires_at IS NULL OR expires_at > now()");
-  const result={ok:results.every(r=>r.ok),startedAt:new Date(started).toISOString(),durationMs:Date.now()-started,sources:results};
+  const result={ok:results.some(r=>r.ok),partialFailures:results.filter(r=>!r.ok).map(r=>({source:r.source,error:r.error})),startedAt:new Date(started).toISOString(),durationMs:Date.now()-started,sources:results};
   console.log(JSON.stringify(result));
   return result;
 }
