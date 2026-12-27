@@ -106,6 +106,7 @@ export async function initDb() {
     );
     CREATE INDEX IF NOT EXISTS idx_source_evidence_player ON source_evidence(player_id, fetched_at DESC);
     CREATE INDEX IF NOT EXISTS idx_source_evidence_source ON source_evidence(source_key, fetched_at DESC);
+    CREATE UNIQUE INDEX IF NOT EXISTS uq_source_evidence_claim ON source_evidence(source_url, player_id, claim_type);
 
     ALTER TABLE injuries ADD COLUMN IF NOT EXISTS evidence_grade TEXT NOT NULL DEFAULT 'C';
     ALTER TABLE injuries ADD COLUMN IF NOT EXISTS independent_group TEXT NOT NULL DEFAULT 'unknown';
