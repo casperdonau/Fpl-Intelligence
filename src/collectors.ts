@@ -91,7 +91,7 @@ async function syncRoster() {
     try {
       await client.query("BEGIN");
       for(const t of data.teams) await client.query(`INSERT INTO teams(team_id,name,short_name,updated_at) VALUES($1,$2,$3,now()) ON CONFLICT(team_id) DO UPDATE SET name=EXCLUDED.name,short_name=EXCLUDED.short_name,updated_at=now()`,[t.id,t.name,t.short_name]);
-      const teams=new Map(data.teams.map((t:any)=>[Number(t.id),String(t.name)]));
+      const teams=new Map<number,string>(data.teams.map((t:any):[number,string]=>[Number(t.id),String(t.name)]));
       for(const p of data.elements) {
         const club=String(teams.get(Number(p.team))||"Unknown");
         // FPL status/news are deliberately not ingested as injury or availability evidence.
