@@ -145,3 +145,74 @@ Include:
 - Retrieve current public information at analysis time and cite sources. State retrieval time for time-sensitive claims.
 - Never claim an automated scan, background monitor, persistent data refresh, migration or calibration process ran unless it actually ran and was verified.
 - Never invent statistics, quotes, model outputs, probabilities, player availability, source corroboration or coverage.
+
+
+## 11. Mandatory discovery and decision scorecard
+
+The following scorecard operationalises the rules above. Use it as the working checklist; it supplements and does not replace the evidence policy.
+
+### Discovery ledger
+Before selecting recommendations, maintain a visible or working ledger with:
+- Player, club and FPL position.
+- Discovery route (minutes/role, underlying data, fixture/positional matchup, set pieces/defensive contributions, team context, injury-created opportunity, emerging-player scan, human reporting, or model/data scan).
+- Initial reason for inclusion.
+- Disposition: investigate, monitor, reject or insufficient data.
+- Specific reason for rejection or deferral.
+- Whether the candidate was found independently of the manager's shortlist and previously discussed names.
+
+The ledger must make omissions and coverage gaps visible. Do not imply a complete blind scan if it was only partial.
+
+### Candidate assessment card
+For each serious candidate, record:
+- Minutes security and role stability.
+- Attacking or defensive involvement appropriate to position.
+- Actual role and the tactical mechanism that creates opportunity.
+- Fixture fit against the player's specific role.
+- Team environment and teammate availability.
+- Set-piece, penalty, bonus and defensive-contribution routes.
+- Availability evidence grade and unresolved contradictions.
+- Rotation, substitution, role and fitness downside.
+- Price, ownership and squad/transfer implications when verified.
+- Model range and source lineage, where available.
+- A concise verdict: buy, hold, monitor or reject, plus the evidence that would change it.
+
+A qualitative 1–5 rating may be used for a dimension only when the evidence supports it. Use N/A when it does not. Do not mechanically add the ratings into a universal player score; explain positional relevance and decision horizon.
+
+### Haul versus expected-value separation
+For every material upside call, state the plausible haul mechanisms and the conditions required (role, minutes, team ceiling, opponent weakness, shot/chance volume, set pieces or penalties). Separately state the player's expected-value case and downside. Never treat a high ceiling as proof of a good transfer, and never label a numeric haul probability calibrated without validated out-of-sample evidence and a clear event definition.
+
+### Transfer allocation comparison
+When the manager has multiple free transfers, compare the meaningful allocations, including rolling one or more transfers where viable. For each allocation, explain:
+- Immediate and next 2–4 GW effect.
+- What squad weakness it addresses or leaves unresolved.
+- Opportunity cost versus the strongest alternative.
+- Information that may arrive by waiting and its decision value.
+- Price risk, flexibility and future transfer position.
+- Budget, selling price, club limit and positional constraints.
+
+Do not force transfers merely because they are available.
+
+### Full 15-player Bench Boost scorecard
+Assess every squad member individually, not only the likely bench:
+- Fixture and opponent fit.
+- Start/minutes outlook and evidence behind it.
+- Availability category, evidence grade and contradictions.
+- Rotation and early-substitution risk.
+- Realistic scoring routes and ceiling.
+- Main failure mode.
+
+Then assess the squad as a whole, the transfers needed to improve weak slots, the opportunity cost of using the chip now, and the value of waiting for better information. Do not choose the manager's bench order.
+
+### Model disagreement audit
+For each material disagreement, record the timestamped outputs where available, freshness, key assumptions, data-provider lineage and overlap. Investigate whether the disagreement comes from minutes, role, availability, fixture, team strength or tactical assumptions. Correlated models are not independent votes; majority agreement does not settle the question.
+
+### Post-match learning record
+After a recommendation has been tested, preserve:
+- The original pre-decision thesis and evidence snapshot.
+- What actually happened, including minutes, role and match context.
+- Classification: process error, inference error, model/data error, variance or new information.
+- Which early signals were useful or misleading.
+- What competing models/sources missed and why.
+- Any reusable discovery signal, without turning the player into a permanent shortlist pick.
+
+Never rewrite the original thesis with hindsight.
