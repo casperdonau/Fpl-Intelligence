@@ -9,7 +9,7 @@ const feeds:Feed[] = [
   {key:"sky-football",label:"Sky Sports · Football",url:"https://www.skysports.com/rss/11095",group:"sky",type:"reporter"},
   {key:"guardian-pl",label:"The Guardian · Premier League",url:"https://www.theguardian.com/football/premierleague/rss",group:"guardian",type:"reporter"},
   {key:"ffs-fpl",label:"Fantasy Football Scout · FPL",url:"https://www.fantasyfootballscout.co.uk/tag/fantasy-premier-league/feed/",group:"ffs",type:"aggregator"},
-  {key:"ffc",label:"Fantasy Football Community",url:"https://fantasyfootballcommunity.com/feed/",group:"ffc",type:"community"},
+  {key:"ffc",label:"Fantasy Football Community",url:"https://fantasyfootballcommunity.com/feed/",group:"ffc",type:"aggregator"},
 ];
 const INJURY = /\b(injur(?:y|ed|ies)|ruled out|out for|sidelined|hamstring|ankle|knee|groin|calf|fracture|surgery|illness|unavailable|fitness test|doubtful|knock|setback|scan)\b/i;
 const OUT = /\b(ruled out|will miss|set to miss|out for|out until|sidelined|unavailable|will not play|won't play|season-ending|undergo(?:es|ing)? surgery|fracture|rupture|torn)\b/i;
@@ -56,7 +56,7 @@ function sentenceFor(text:string, player:Player, pattern:RegExp) {
 }
 function gradeFor(feed:Feed,item:{title:string;description:string},isSpeculative:boolean):EvidenceGrade {
   const text=item.title+" "+item.description;
-  if(isSpeculative) return "D";
+  if(isSpeculative || feed.type==="community") return "D";
   if(feed.type==="official" && /club statement|confirmed by the club|official statement/i.test(text)) return "A";
   if(feed.type==="reporter" && /confirmed|ruled out|will miss|available again|back in training/i.test(text)) return "B";
   return "C";
@@ -224,7 +224,7 @@ async function collectX() {
     const queryText='(injury OR injured OR doubtful OR training OR rested OR rotation OR available OR unavailable OR fitness) ("Premier League" OR EPL) -is:retweet';
     const url="https://api.x.com/2/tweets/search/recent?query="+encodeURIComponent(queryText)+"&max_results=100&tweet.fields=created_at,author_id,conversation_id&expansions=author_id&user.fields=username,verified";
     const {body,status}=await fetchText(url,{authorization:"Bearer "+token,accept:"application/json"});
-    const payload=JSON.parse(body),authors=new Map<string,any>((payload.includes?.users||[]).map((u:any)=>[String(u.id),u]));
+    const payload=JSON.parse(body),authors=new Map<string,any>((payload.includes?.users||[]).map((u:any):[string,any]=>[String(u.id),u]));
     const roster=(await pool.query("SELECT fpl_id AS id,first_name,second_name,web_name,team_id AS team,club,element_type FROM players")).rows as Player[];
     let stored=0;
     for(const post of payload.data||[]) {
