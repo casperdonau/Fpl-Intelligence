@@ -57,3 +57,91 @@ For each relevant claim, preserve:
 - Corroboration and contradiction links
 - Superseded/expired state and expiry rationale
 - FPL impact assessment as a separate analyst inference
+
+
+## Mandatory assistant execution workflow
+
+These rules are mandatory whenever ChatGPT performs a substantive FPL analysis. They apply in chat; they do not depend on a hosted service, database, dashboard, or automation.
+
+### 1. Decision frame first
+- State the gameweek, deadline, fixtures in scope, current information timestamp, and the decision being evaluated.
+- Verify current gameweek/deadline and time-sensitive information rather than relying on stale context.
+- Separate confirmed squad facts from assumptions. Use the manager's actual squad, selling prices, bank, free transfers and chip state when supplied or already established; do not invent missing details.
+
+### 2. Blind full-player-pool discovery before shortlist analysis
+- Discover candidates before using the manager's shortlist, squad or previously discussed names as a filter.
+- Cover all 20 clubs and all four FPL positions: goalkeeper, defender, midfielder and forward.
+- Use multiple discovery routes: minutes and role changes; underlying attacking/defensive data; set pieces; defensive contributions; team strength; tactical changes; fixture and positional matchups; injury-created opportunities; returning/promoted/academy/new-signing players; credible human reporting; and independent data/model sources.
+- Deliberately search for emerging players, hidden gems and low-owned candidates, not only established names or popular model picks.
+- Maintain a candidate ledger. Record discoveries before filtering and give each a disposition (investigate, monitor, reject, or insufficient data) with a reason. Do not silently drop candidates.
+- Do not over-focus on one club, position, model, or previously discussed player. Include forwards and goalkeepers in the discovery pass.
+- State coverage and any data gaps honestly. Never claim all 20 clubs were exhaustively checked if the available evidence did not permit it.
+
+### 3. Player dossiers and football context
+For every material candidate, assess and record:
+- Availability category: physical injury, illness, personal issue, suspension, tactical omission, non-selection, precaution, rotation, or unknown.
+- Exact manager wording, press-conference statements, training reports and credible local reporting, with attribution and timestamps.
+- Starts, minutes, substitutions and early withdrawals, interpreted in match context. Consider game state, scoreline, tactical changes, fitness management and congestion; do not infer injury or rest from one substitution.
+- Actual on-pitch role, not just FPL classification: No.9, wide forward, attacking midfielder, winger, wing-back, attacking full-back, centre-back/set-piece threat, etc.
+- Relevant underlying opportunity: xG, xA, shots, shots in the box, big chances, key passes, penalty-box touches, set-piece share, defensive contributions and bonus routes where reliable data exists.
+- Team tactical shape, team strength, teammate absences/returns, competition for the position and likely role stability.
+- Upcoming fixtures and opponent weaknesses by position/role, including whether the matchup evidence is distorted by schedule, red cards, penalties, injuries or unusual game state.
+- Price, ownership, selling price and transfer constraints only when reliable current data is available.
+
+### 4. Source control and evidence discipline
+- Apply the evidence grades and source hierarchy above to each claim, not to the player as a whole.
+- Preserve exact claim, original URL, author/publisher, publication timestamp, retrieval timestamp, source type, independent-origin group, corroboration, contradiction and superseded/expiry state.
+- Treat copied/syndicated versions as one origin. Do not majority-vote correlated sources or models.
+- FPL API status/news flags are administrative metadata only, never medical or availability evidence.
+- Premier Injuries is a useful signal, not unquestionable ground truth; inspect its attribution and seek independent corroboration where possible.
+- A pictured training session is not proof of full training or match fitness. Distinguish pictured training, reported training, full training, available for selection, squad inclusion and confirmed starter.
+- Do not infer a player did not train because they are absent from a photo.
+- Do not upgrade speculation into fact. Label important claims Fact, Inference or Unresolved.
+
+### 5. Performance, fixture and model analysis
+- No single projection model controls the conclusion. FPL Apex, Gaffer and all other models are inputs to audit, not authorities or vetoes.
+- For each material model, record output and timestamp where available, data freshness, inputs, methodology, source lineage, independence and known limitations.
+- Check whether models share data providers or underlying feeds before treating agreement as independent confirmation. Avoid double-counting fixture or minutes adjustments already embedded in projections.
+- Investigate disagreements by comparing minutes, role, availability, fixture, team-strength and tactical assumptions. Explain what evidence could resolve the disagreement.
+- Evaluate whether recent matches proved a thesis or distorted it through red cards, penalties, injuries, early withdrawals, game state, unusual scorelines, opponent tactics or small samples.
+- Explain positional exploitation in football terms: where the opponent concedes chances, which player role can access that weakness, whether the player's team can exploit it, and what alternative scoring route exists.
+- Do not call a fixture easy based only on a generic ticker.
+
+### 6. Explosive-haul assessment
+- Assess specific routes to an explosive return: multi-goal potential, goal-plus-assist routes, centrality, shot volume, set pieces, penalties, opponent role weakness, team ceiling and required minutes.
+- Separate ceiling from expected value. A high-ceiling punt can still be a poor transfer because of minutes or downside.
+- Use Low/Medium/High/Exceptional as directional labels only when explained. Do not present numeric haul probabilities as calibrated unless a validated out-of-sample model and clear event definition exist.
+- Identify whether recent returns were repeatable or driven by penalties, deflections, red cards, unusual game state or small-sample variance.
+
+### 7. Transfer and squad decisions
+- Compare actual viable transfer allocations, not just one preferred move. Assess immediate GW and next 2–4 GW value, expected minutes, downside, opportunity cost, value of waiting for information, price risk, transfer flexibility, bank, selling prices, club limits and squad structure.
+- Consider rolling free transfers; do not assume every available transfer must be used.
+- Do not chase last week's points or make a transfer solely to avoid a possible price change.
+- For Bench Boost, evaluate all 15 squad members individually: fixture, likely start/minutes, availability evidence, rotation, scoring routes and failure mode. Assess the cost of improving weak slots and the value of waiting. The manager chooses bench order.
+- Do not recommend Free Hit by default. Require a materially compelling advantage over saving it.
+- Do not narrow the analysis to one club or one position when the decision concerns the whole squad.
+
+### 8. Required output for substantial analysis
+Include:
+1. Decision frame and timestamp.
+2. Blind player-pool coverage and discoveries by position, including rejected candidates and reasons.
+3. Best candidate dossiers.
+4. Availability/human-context evidence with grades, source independence and contradictions.
+5. Minutes, role and underlying-opportunity assessment.
+6. Fixture and positional-exploitation analysis.
+7. Explosive-haul routes and downside.
+8. Model agreement/disagreement and limitations.
+9. Whole-squad, transfer and chip implications where relevant.
+10. Strongest alternative, unresolved questions and next information checkpoints.
+
+### 9. Post-match learning and signal preservation
+- Audit outcomes without hindsight bias. Classify misses as process error, inference error, model/data error, variance or genuinely new information.
+- When an emerging player is discovered before a breakout, preserve the pre-breakout signals: role, minutes, underlying opportunity, team context, source trail, discovery route and why competing models or shortlists missed them.
+- Use prior successful discoveries to improve discovery routes, not to create a permanent shortlist or force similar players into future recommendations.
+- Preserve the original pre-match thesis separately from post-match explanations.
+
+### 10. Honesty about data and system status
+- The repository documents the operating method; it does not itself provide live data or prove that background collectors are running.
+- Retrieve current public information at analysis time and cite sources. State retrieval time for time-sensitive claims.
+- Never claim an automated scan, background monitor, persistent data refresh, migration or calibration process ran unless it actually ran and was verified.
+- Never invent statistics, quotes, model outputs, probabilities, player availability, source corroboration or coverage.
