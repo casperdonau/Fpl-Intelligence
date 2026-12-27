@@ -215,6 +215,64 @@ async function collectPremierInjuries() {
     throw e;
   }
 }
+async function collectX() {
+  const token=process.env.X_BEARER_TOKEN?.trim();
+  const start=Date.now(),source="x-search";
+  if(!token) { await setSource(source,false,0,null,"Optional source not configured: X_BEARER_TOKEN",0); return 0; }
+  try {
+    const trusted=new Set((process.env.X_TRUSTED_HANDLES||"").split(",").map(x=>x.trim().replace(/^@/,"").toLowerCase()).filter(Boolean));
+    const queryText='(injury OR injured OR doubtful OR training OR rested OR rotation OR available OR unavailable OR fitness) ("Premier League" OR EPL) -is:retweet';
+    const url="https://api.x.com/2/tweets/search/recent?query="+encodeURIComponent(queryText)+"&max_results=100&tweet.fields=created_at,author_id,conversation_id&expansions=author_id&user.fields=username,verified";
+    const {body,status}=await fetchText(url,{authorization:"Bearer "+token,accept:"application/json"});
+    const payload=JSON.parse(body),authors=new Map<string,any>((payload.includes?.users||[]).map((u:any)=>[String(u.id),u]));
+    const roster=(await pool.query("SELECT fpl_id AS id,first_name,second_name,web_name,team_id AS team,club,element_type FROM players")).rows as Player[];
+    let stored=0;
+    for(const post of payload.data||[]) {
+      const author=authors.get(String(post.author_id)),handle=String(author?.username||"unknown").toLowerCase();
+      const isTrusted=trusted.has(handle);
+      const feed:Feed={key:"x:"+handle,label:"X · @"+handle,url:"https://x.com/"+handle+"/status/"+post.id,group:"x:"+handle,type:isTrusted?"reporter":"community"};
+      const item={title:String(post.text||""),description:"",url:feed.url,publishedAt:post.created_at||null};
+      if(WOMENS.test(item.title)) continue;
+      for(const player of playerMentions(item.title,roster)) {
+        const category=categoryFor(item.title,player);
+        if(!["availability","availability-return","disciplinary","rotation-risk","rotation-watch","role-change","manager-news"].includes(category)) continue;
+        await storeEvidence(feed,item,player,category);stored++;
+      }
+    }
+    await setSource(source,true,stored,status,null,Date.now()-start);
+    return stored;
+  } catch(e) { await setSource(source,false,0,null,String(e),Date.now()-start); throw e; }
+}
+async function collectBluesky() {
+  const start=Date.now(),source="bluesky-search";
+  try {
+    const trusted=new Set((process.env.BLUESKY_TRUSTED_HANDLES||"").split(",").map(x=>x.trim().replace(/^@/,"").toLowerCase()).filter(Boolean));
+    const queries=["Premier League injury","Premier League training","Premier League rotation"];
+    const posts=new Map<string,any>();
+    for(const q of queries) {
+      const url="https://public.api.bsky.app/xrpc/app.bsky.feed.searchPosts?q="+encodeURIComponent(q)+"&limit=100";
+      const {body}=await fetchText(url,{accept:"application/json"});
+      for(const p of JSON.parse(body).posts||[]) posts.set(String(p.uri),p);
+    }
+    const roster=(await pool.query("SELECT fpl_id AS id,first_name,second_name,web_name,team_id AS team,club,element_type FROM players")).rows as Player[];
+    let stored=0;
+    for(const post of posts.values()) {
+      const handle=String(post.author?.handle||"unknown").toLowerCase();
+      const isTrusted=trusted.has(handle),rkey=String(post.uri||"").split("/").pop();
+      const text=String(post.record?.text||"");
+      const feed:Feed={key:"bluesky:"+handle,label:"Bluesky · @"+handle,url:"https://bsky.app/profile/"+handle+"/post/"+rkey,group:"bluesky:"+handle,type:isTrusted?"reporter":"community"};
+      const item={title:text,description:"",url:feed.url,publishedAt:post.record?.createdAt||post.indexedAt||null};
+      if(WOMENS.test(text)) continue;
+      for(const player of playerMentions(text,roster)) {
+        const category=categoryFor(text,player);
+        if(!["availability","availability-return","disciplinary","rotation-risk","rotation-watch","role-change","manager-news"].includes(category)) continue;
+        await storeEvidence(feed,item,player,category);stored++;
+      }
+    }
+    await setSource(source,true,stored,200,null,Date.now()-start);
+    return stored;
+  } catch(e) { await setSource(source,false,0,null,String(e),Date.now()-start); throw e; }
+}
 export async function refreshAll() {
   const started=Date.now(),results:{source:string;ok:boolean;records:number;error?:string}[]=[];
   try {
@@ -227,6 +285,10 @@ export async function refreshAll() {
     try { const n=await collectFeed(feed); results.push({source:feed.key,ok:true,records:n}); }
     catch(e) { results.push({source:feed.key,ok:false,records:0,error:String(e)}); }
   }
+  try { const n=await collectX(); results.push({source:"x-search",ok:true,records:n}); }
+  catch(e) { results.push({source:"x-search",ok:false,records:0,error:String(e)}); }
+  try { const n=await collectBluesky(); results.push({source:"bluesky-search",ok:true,records:n}); }
+  catch(e) { results.push({source:"bluesky-search",ok:false,records:0,error:String(e)}); }
   await pool.query("UPDATE injuries SET is_active=false WHERE is_active=true AND expires_at IS NOT NULL AND expires_at < now()");
   await pool.query("UPDATE context_news SET category=category WHERE expires_at IS NULL OR expires_at > now()");
   const result={ok:results.every(r=>r.ok),startedAt:new Date(started).toISOString(),durationMs:Date.now()-started,sources:results};
