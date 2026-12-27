@@ -21,6 +21,7 @@ The assistant-facing workflow is the working intelligence layer: it performs bli
 - [FPL analysis rules](./FPL_ANALYSIS_RULES.md) — blind pool discovery, player evaluation, transfers and chip strategy.
 - [Free-first architecture](./FREE_FIRST_ARCHITECTURE.md) — what works now and what is not operational.
 - [Player research dossier](./PLAYER_RESEARCH_TEMPLATE.md) — reusable evidence template.
+- [Discovery and decision scorecard](./DISCOVERY_AND_DECISION_SCORECARD.md) — blind-pool ledger, candidate evidence cards, haul assessment, transfer comparison and post-match learning.
 - [Migration plan](./MIGRATION.md) — retained as a future reference only; no migration is currently running.
 
 ## Working method
