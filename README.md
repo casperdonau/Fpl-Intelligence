@@ -1,35 +1,47 @@
 # FPL Intelligence
 
-A standalone, source-audited FPL intelligence service migrating the existing Val Town injury and context trackers to Render.
+A free-first FPL research and evidence system, designed to support ChatGPT's analysis under the project's operating rules.
 
-## Goals
+## Primary purpose
 
-- Preserve historical availability and context records during migration.
-- Keep source provenance, original URLs, timestamps, and source health.
-- Separate confirmed facts, corroborated reporting, early signals, and speculation.
-- Never treat FPL API injury flags/news as medical evidence or as proof of availability.
-- Track minutes, role, rotation, discipline, training, manager comments, and team news as distinct signals.
-- Avoid counting syndicated/copy-pasted reports as independent corroboration.
-- Keep the existing Val Town services live until database, API, scheduler, and data-parity checks pass.
+The assistant-facing workflow is the working intelligence layer: it performs blind player-pool discovery, gathers current evidence, evaluates minutes and roles, audits models, and translates findings into transfer and chip decisions. A hosted dashboard is optional, not a prerequisite.
 
-## Services
+## Zero-cost rule
 
-- **API/web:** read-only dashboard and API endpoints.
-- **Hourly collector:** one scheduled job refreshes roster metadata, availability sources, and FPL context feeds.
-- **PostgreSQL:** persistent history, source evidence, source health, and cached player context.
+- No payment details, paid trials, recurring subscriptions or billable infrastructure.
+- No Render or Railway provisioning.
+- No paid APIs or data providers.
+- Existing Val Town services and historical data remain untouched.
+- ChatGPT must not claim background collection or persistent storage is active unless it has actually been deployed and tested.
+
+## Core documents
+
+- [Assistant Intelligence workflow](./ASSISTANT_INTELLIGENCE.md) — mandatory end-to-end research sequence and output.
+- [Operating rules](./OPERATING_RULES.md) — evidence grades, source hierarchy and data-quality rules.
+- [FPL analysis rules](./FPL_ANALYSIS_RULES.md) — blind pool discovery, player evaluation, transfers and chip strategy.
+- [Free-first architecture](./FREE_FIRST_ARCHITECTURE.md) — what works now and what is not operational.
+- [Player research dossier](./PLAYER_RESEARCH_TEMPLATE.md) — reusable evidence template.
+- [Migration plan](./MIGRATION.md) — retained as a future reference only; no migration is currently running.
+
+## Working method
+
+1. Establish the gameweek, deadline and decision frame.
+2. Discover candidates across all 20 clubs and all four positions before consulting the manager's shortlist.
+3. Build source-linked dossiers, distinguishing facts, inferences and unresolved claims.
+4. Evaluate minutes, role, underlying performance, fixtures, positional matchups and model independence.
+5. Apply findings to the manager's squad and compare transfer/chip alternatives.
+6. Recheck time-sensitive claims before the deadline.
+
+## Hosted application status
+
+The repository also contains an optional Node/PostgreSQL application scaffold. It is not deployed, its collectors are not running, and no legacy data has been migrated. Do not treat its API or dashboard as a live source. GitHub Actions build validation does not mean data collection is operational.
 
 ## Local development
 
-Requires Node.js 22+ and PostgreSQL.
+The optional application requires Node.js 22+ and PostgreSQL:
 
 ```bash
 npm install
 cp .env.example .env
 npm run dev
 ```
-
-## Current migration status
-
-The repository is the new destination. Render resources have not yet been provisioned. The legacy services remain authoritative until the migration is verified.
-
-See [MIGRATION.md](./MIGRATION.md) for the cutover plan and [OPERATING_RULES.md](./OPERATING_RULES.md) for evidence policy.
